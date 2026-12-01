@@ -1109,8 +1109,24 @@ document.addEventListener("DOMContentLoaded", () => {
   // 6. Setup Vapi AI Voice Guide call
   setupVapiVoiceCall();
 
-  // 7. Setup Kaptai Trail Shop horizontal clothesline arrows
-  const tshirtTrack = document.getElementById("tshirtTrack");
-  document.getElementById("shopPrevBtn")?.addEventListener("click", () => tshirtTrack?.scrollBy({ left: -320, behavior: "smooth" }));
-  document.getElementById("shopNextBtn")?.addEventListener("click", () => tshirtTrack?.scrollBy({ left: 320, behavior: "smooth" }));
+  // 7. Setup Kaptai Trail Shop horizontal clothesline arrows & gentle auto-scroll
+  const shopTrack = document.getElementById("tshirtTrack");
+  document.getElementById("shopPrevBtn")?.addEventListener("click", () => shopTrack?.scrollBy({ left: -320, behavior: "smooth" }));
+  document.getElementById("shopNextBtn")?.addEventListener("click", () => shopTrack?.scrollBy({ left: 320, behavior: "smooth" }));
+
+  if (shopTrack) {
+    let isShopPaused = false;
+    setInterval(() => {
+      if (isShopPaused) return;
+      shopTrack.scrollLeft += 1;
+      if (shopTrack.scrollLeft + shopTrack.clientWidth >= shopTrack.scrollWidth - 2) {
+        shopTrack.scrollLeft = 0;
+      }
+    }, 25);
+
+    shopTrack.addEventListener("mouseenter", () => { isShopPaused = true; });
+    shopTrack.addEventListener("mouseleave", () => { isShopPaused = false; });
+    shopTrack.addEventListener("touchstart", () => { isShopPaused = true; }, { passive: true });
+    shopTrack.addEventListener("touchend", () => { isShopPaused = false; });
+  }
 });
