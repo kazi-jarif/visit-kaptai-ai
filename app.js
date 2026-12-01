@@ -372,6 +372,27 @@ function setupPlacesSearch() {
       noResult.classList.toggle("hidden", matchCount > 0);
     }
   });
+
+  // Scroll smoothly to #places on Hero Search click, Enter key, or quick spot click
+  const scrollToPlaces = () => {
+    const placesSection = document.getElementById("places");
+    if (placesSection) placesSection.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const heroSearchBtn = document.getElementById("heroSearchBtn");
+  if (heroSearchBtn) heroSearchBtn.addEventListener("click", scrollToPlaces);
+
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); scrollToPlaces(); }
+  });
+
+  document.querySelectorAll(".quick-spot-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      searchInput.value = btn.dataset.spot;
+      searchInput.dispatchEvent(new Event("input"));
+      scrollToPlaces();
+    });
+  });
 }
 
 
@@ -574,11 +595,11 @@ function renderReviewsList() {
 
     const avatarSpan = document.createElement("span");
     avatarSpan.className = "w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center";
-    avatarSpan.textContent = rev.name.charAt(0).toUpperCase(); // Safe assignment
+    avatarSpan.textContent = (rev.name || "G").trim().charAt(0).toUpperCase(); // Safe assignment
 
     const nameP = document.createElement("p");
     nameP.className = "font-semibold text-sm text-slate-900";
-    nameP.textContent = rev.name; // Safe assignment
+    nameP.textContent = rev.name || "Guest"; // Safe assignment
 
     authorDiv.appendChild(avatarSpan);
     authorDiv.appendChild(nameP);
@@ -965,10 +986,10 @@ function setupVapiVoiceCall() {
 
   if (!callBtn) return;
 
-  // Helper function to reset button back to default emerald state
+  // Helper function to reset button back to default emerald 3D state
   function resetCallButton() {
     isCallActive = false;
-    callBtn.className = "inline-flex items-center gap-2 mt-8 px-10 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 text-lg font-bold shadow-lg transition";
+    callBtn.className = "btn-3d border-emerald-700 shadow-xl shadow-emerald-500/25 inline-flex items-center gap-2 mt-8 px-10 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 text-lg font-bold";
     if (callBtnText) callBtnText.textContent = "Call to Book a Guide";
     if (statusText) {
       statusText.classList.add("hidden");
@@ -988,7 +1009,7 @@ function setupVapiVoiceCall() {
       // Event listener: Call has started and microphone is active
       vapiInstance.on("call-start", () => {
         isCallActive = true;
-        callBtn.className = "inline-flex items-center gap-2 mt-8 px-10 py-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-lg font-bold shadow-lg transition";
+        callBtn.className = "btn-3d border-rose-800 inline-flex items-center gap-2 mt-8 px-10 py-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-lg font-bold shadow-lg";
         if (callBtnText) callBtnText.textContent = "End Voice Call";
         if (statusText) {
           statusText.classList.remove("hidden");
@@ -1087,4 +1108,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 6. Setup Vapi AI Voice Guide call
   setupVapiVoiceCall();
+
+  // 7. Setup Kaptai Trail Shop horizontal clothesline arrows
+  const tshirtTrack = document.getElementById("tshirtTrack");
+  document.getElementById("shopPrevBtn")?.addEventListener("click", () => tshirtTrack?.scrollBy({ left: -320, behavior: "smooth" }));
+  document.getElementById("shopNextBtn")?.addEventListener("click", () => tshirtTrack?.scrollBy({ left: 320, behavior: "smooth" }));
 });
